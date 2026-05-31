@@ -1,0 +1,79 @@
+body {
+    font-size: 0.95rem;
+}
+
+.app-shell {
+    min-height: 100vh;
+}
+
+.topbar {
+    background: linear-gradient(135deg, #3f2b1d, #7a4b2c);
+}
+
+.sidebar {
+    width: 260px;
+    background: #fff;
+    border-right: 1px solid #e5e7eb;
+}
+
+.content-wrapper {
+    min-height: calc(100vh - 56px);
+}
+
+.content-area {
+    padding: 1.5rem;
+}
+
+.stat-card {
+    border: 0;
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.stat-card .icon {
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.25rem;
+}
+
+.receipt {
+    max-width: 380px;
+    margin: 0 auto;
+    background: #fff;
+    color: #000;
+    font-size: 14px;
+}
+
+.receipt table td,
+.receipt table th {
+    padding: 4px 0;
+}
+
+@media (min-width: 992px) {
+    .layout-row {
+        display: flex;
+    }
+
+    .content-wrapper {
+        width: calc(100% - 260px);
+    }
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    .receipt {
+        max-width: 100%;
+        box-shadow: none !important;
+    }
+}
