@@ -21,7 +21,10 @@
                     <label for="total_poin" class="form-label">Total Poin</label>
                     <input type="number" min="0" id="total_poin" name="total_poin" class="form-control @error('total_poin') is-invalid @enderror"
                            value="{{ old('total_poin', $member->total_poin) }}" required>
-                    <div class="form-text">Poin bertambah otomatis: 1 poin setiap {{ rupiah(config('coffeeshop.rupiah_per_poin')) }} total belanja.</div>
+                    <div class="form-text">
+                        Poin bertambah otomatis: 1 poin setiap {{ rupiah(config('coffeeshop.rupiah_per_poin')) }} total belanja.
+                        Tipe member otomatis: <strong>Gold</strong> jika poin ≥ {{ \App\Models\Member::poinGold() }}, selain itu <strong>Silver</strong>.
+                    </div>
                     @error('total_poin') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
 

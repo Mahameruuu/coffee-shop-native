@@ -8,30 +8,67 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
+/**
+ * Login dibedakan menjadi dua halaman:
+ *  - /login        : pelanggan (bisa daftar akun sendiri lewat /daftar)
+ *  - /admin/login  : owner & kasir (akun kasir dibuat owner, tidak bisa daftar sendiri)
+ * Akun yang login di halaman yang salah ditolak dan diarahkan ke halaman yang benar.
+ */
 class AuthController extends Controller
 {
+    public const LOGIN_PELANGGAN = 'pelanggan';
+
+    public const LOGIN_STAF = 'staf';
+
     public function showLogin(): View
     {
-        return view('auth.login');
+        return view('auth.login', ['mode' => self::LOGIN_PELANGGAN]);
+    }
+
+    public function showLoginStaf(): View
+    {
+        return view('auth.login', ['mode' => self::LOGIN_STAF]);
     }
 
     public function login(Request $request): RedirectResponse
+    {
+        return $this->prosesLogin($request, self::LOGIN_PELANGGAN);
+    }
+
+    public function loginStaf(Request $request): RedirectResponse
+    {
+        return $this->prosesLogin($request, self::LOGIN_STAF);
+    }
+
+    private function prosesLogin(Request $request, string $mode): RedirectResponse
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials)) {
+        if (! Auth::validate($credentials)) {
             return back()->withErrors(['email' => __('auth.failed')])->onlyInput('email');
         }
+
+        // Cek halaman login sesuai role sebelum benar-benar login.
+        $user = User::where('email', $credentials['email'])->first();
+        if ($user->isPelanggan() !== ($mode === self::LOGIN_PELANGGAN)) {
+            $pesan = $user->isPelanggan()
+                ? 'Akun ini adalah akun pelanggan. Silakan login di halaman Login Pelanggan.'
+                : 'Akun ini adalah akun owner/kasir. Silakan login di halaman Login Owner & Kasir.';
+
+            return back()->withErrors(['email' => $pesan])->onlyInput('email');
+        }
+
+        Auth::login($user, false);
 
         // Session ID diganti setelah login untuk mencegah session fixation.
         $request->session()->regenerate();
 
-        $sapaan = Auth::user()->isPelanggan() ? 'Selamat datang' : 'Selamat bekerja';
+        $sapaan = $user->isPelanggan() ? 'Selamat datang' : 'Selamat bekerja';
 
-        return redirect()->intended(route('dashboard'))->with('success', "Login berhasil. {$sapaan}, ".Auth::user()->name.'!');
+        return redirect()->intended(route('dashboard'))->with('success', "Login berhasil. {$sapaan}, {$user->name}!");
     }
 
     public function showRegister(): View
@@ -39,7 +76,7 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    /** Pendaftaran mandiri hanya untuk role pelanggan. Akun owner/kasir dibuat owner di menu User. */
+    /** Pendaftaran mandiri hanya untuk role pelanggan. Akun kasir dibuat owner di menu Akun Kasir. */
     public function register(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -49,6 +86,7 @@ class AuthController extends Controller
         ]);
 
         $user = User::create([...$data, 'role' => User::ROLE_PELANGGAN]);
+        $user->pastikanMember(); // pelanggan baru otomatis menjadi member Silver (0 poin)
 
         Auth::login($user);
         $request->session()->regenerate();
@@ -58,10 +96,13 @@ class AuthController extends Controller
 
     public function logout(Request $request): RedirectResponse
     {
+        // Kembali ke halaman login sesuai role.
+        $halamanLogin = $request->user()?->isPelanggan() ? 'login' : 'admin.login';
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('success', 'Logout berhasil.');
+        return redirect()->route($halamanLogin)->with('success', 'Logout berhasil.');
     }
 }

@@ -3,8 +3,6 @@
     $user = auth()->user();
 
     $riwayat = ['transaksi.index', 'Riwayat Transaksi', 'bi-receipt', ['transaksi.index', 'transaksi.show', 'transaksi.struk']];
-    $menuMaster = ['menu.index', 'Menu', 'bi-cup-hot', 'menu.*'];
-    $stokMaster = ['stok.index', 'Stok', 'bi-box-seam', 'stok.*'];
 
     if ($user->isPelanggan()) {
         $grupMenu = [
@@ -12,19 +10,23 @@
                 ['pesan.index', 'Pesan Menu', 'bi-cup-hot', 'pesan.*'],
                 ['pesanan.index', 'Pesanan Saya', 'bi-bag-check', 'pesanan.*'],
             ],
+            'Akun' => [
+                ['profil', 'Profil Saya', 'bi-person-circle', 'profil'],
+            ],
         ];
     } elseif ($user->isOwner()) {
-        // Owner: menu, stok, riwayat transaksi, laporan, kasir, user.
+        // Owner: memantau (dashboard, riwayat, laporan, daftar member) dan mengelola akun kasir.
         $grupMenu = [
             '' => [['dashboard', 'Dashboard', 'bi-speedometer2', 'dashboard']],
-            'Produk' => [$menuMaster, $stokMaster],
             'Penjualan' => [
                 $riwayat,
                 ['laporan.show', 'Laporan Penjualan', 'bi-bar-chart', 'laporan.*', ['jenis' => 'harian']],
             ],
-            'Pengguna' => [
-                ['kasir.index', 'Kasir', 'bi-person-badge', 'kasir.*'],
-                ['users.index', 'User', 'bi-person-gear', 'users.*'],
+            'Pelanggan' => [
+                ['member.index', 'Member', 'bi-people', 'member.*'],
+            ],
+            'Kasir' => [
+                ['akun-kasir.index', 'Akun Kasir', 'bi-person-badge', 'akun-kasir.*'],
             ],
         ];
     } else {
@@ -32,11 +34,14 @@
         $grupMenu = [
             '' => [['dashboard', 'Dashboard', 'bi-speedometer2', 'dashboard']],
             'Penjualan' => [
-                ['transaksi.create', 'Transaksi POS', 'bi-cart-plus', 'transaksi.create'],
+                ['transaksi.create', 'Transaksi', 'bi-cart-plus', 'transaksi.create'],
                 ['pesanan-online.index', 'Pesanan Online', 'bi-phone', 'pesanan-online.*', [], $jumlahPesananOnline ?? 0],
                 $riwayat,
             ],
-            'Produk' => [$menuMaster, $stokMaster],
+            'Produk' => [
+                ['menu.index', 'Menu', 'bi-cup-hot', 'menu.*'],
+                ['stok.index', 'Stok', 'bi-box-seam', 'stok.*'],
+            ],
             'Pelanggan' => [
                 ['member.index', 'Member', 'bi-people', 'member.*'],
             ],

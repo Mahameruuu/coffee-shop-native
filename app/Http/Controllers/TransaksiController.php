@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTransaksiRequest;
-use App\Models\Kasir;
 use App\Models\Member;
 use App\Models\Menu;
 use App\Models\Transaksi;
@@ -23,7 +22,7 @@ class TransaksiController extends Controller
         $mulai = $this->tanggal($request->query('mulai'));
         $sampai = $this->tanggal($request->query('sampai'));
 
-        $transaksi = Transaksi::terbayar()->with(['kasir', 'member', 'user'])
+        $transaksi = Transaksi::terbayar()->with(['member', 'user'])
             ->when($search !== '', fn ($q) => $q->where('no_bon', 'like', "%{$search}%"))
             ->when($sumber !== '', fn ($q) => $q->where('sumber', $sumber))
             ->when($mulai, fn ($q) => $q->where('tanggal_waktu', '>=', $mulai->startOfDay()))
@@ -47,7 +46,6 @@ class TransaksiController extends Controller
         $menus = Menu::aktif()->orderBy('nama_menu')->get();
 
         return view('transaksi.create', [
-            'kasirs' => Kasir::orderBy('nama_kasir')->get(),
             'members' => Member::orderBy('nama_member')->get(),
             'menus' => $menus,
             // Data menu untuk keranjang di pos.js (dikunci berdasarkan id_menu).
@@ -71,14 +69,14 @@ class TransaksiController extends Controller
 
     public function show(Transaksi $transaksi): View
     {
-        $transaksi->load(['kasir', 'member', 'user', 'details.menu']);
+        $transaksi->load(['member', 'user', 'details.menu']);
 
         return view('transaksi.show', compact('transaksi'));
     }
 
     public function struk(Transaksi $transaksi): View
     {
-        $transaksi->load(['kasir', 'member', 'user', 'details.menu']);
+        $transaksi->load(['member', 'user', 'details.menu']);
 
         return view('transaksi.struk', compact('transaksi'));
     }

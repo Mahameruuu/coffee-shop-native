@@ -50,7 +50,7 @@ class Transaksi extends Model
     protected $primaryKey = 'id_transaksi';
 
     protected $fillable = [
-        'no_bon', 'tanggal_waktu', 'id_kasir', 'id_member', 'id_user',
+        'no_bon', 'tanggal_waktu', 'id_member', 'id_user',
         'sumber', 'metode_bayar', 'status', 'kode_bayar', 'dibayar_pada', 'selesai_pada',
         'subtotal', 'voucher', 'ppn', 'total_bayar', 'uang_tunai', 'kembalian', 'poin_transaksi',
     ];
@@ -85,10 +85,6 @@ class Transaksi extends Model
         $query->where($this->qualifyColumn('sumber'), self::SUMBER_ONLINE);
     }
 
-    public function kasir(): BelongsTo
-    {
-        return $this->belongsTo(Kasir::class, 'id_kasir');
-    }
 
     public function member(): BelongsTo
     {
@@ -131,10 +127,10 @@ class Transaksi extends Model
         return self::METODE[$this->metode_bayar] ?? $this->metode_bayar;
     }
 
-    /** Nama kasir untuk tampilan; pesanan online tidak memilih kasir. */
+    /** Nama kasir = akun kasir yang menginput transaksi; pesanan online dibuat pelanggan sendiri. */
     public function namaKasir(): string
     {
-        return $this->kasir?->nama_kasir ?? ($this->isOnline() ? 'Pesanan Online' : '-');
+        return $this->isOnline() ? 'Pesanan Online' : ($this->user?->name ?? '-');
     }
 
     public function namaPelanggan(): string

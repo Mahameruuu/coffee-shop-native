@@ -24,7 +24,7 @@ class TransaksiService
     public function __construct(private StokService $stokService) {}
 
     /**
-     * @param  array{id_kasir:int, id_member:?int, voucher:float|int|string, uang_tunai:float|int|string, items:array<int, array{id_menu:int, qty:int, diskon:float|int|string|null}>}  $data
+     * @param  array{id_member:?int, voucher:float|int|string, uang_tunai:float|int|string, items:array<int, array{id_menu:int, qty:int, diskon:float|int|string|null}>}  $data
      */
     public function simpan(array $data, User $user): Transaksi
     {
@@ -136,7 +136,6 @@ class TransaksiService
         $transaksi = Transaksi::create([
             'no_bon' => $this->nomorBonBerikutnya($waktu),
             'tanggal_waktu' => $waktu,
-            'id_kasir' => $data['id_kasir'],
             'id_member' => $member?->id_member,
             'id_user' => $user->id,
             // Pesanan di kasir dibayar tunai dan langsung diserahkan ke pembeli.

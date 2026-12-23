@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', $user->exists ? 'Edit User' : 'Tambah User')
+@section('title', $user->exists ? 'Edit Akun Kasir' : 'Tambah Akun Kasir')
 
 @section('content')
-    <h1 class="h3 mb-3">{{ $user->exists ? 'Edit User' : 'Tambah User' }}</h1>
+    <h1 class="h3 mb-3">{{ $user->exists ? 'Edit Akun Kasir' : 'Tambah Akun Kasir' }}</h1>
 
     <div class="card border-0 shadow-sm form-card">
         <div class="card-body">
-            <form method="POST" action="{{ $user->exists ? route('users.update', $user) : route('users.store') }}">
+            <form method="POST" action="{{ $user->exists ? route('akun-kasir.update', $user) : route('akun-kasir.store') }}">
                 @csrf
                 @if ($user->exists) @method('PUT') @endif
 
@@ -24,15 +24,6 @@
                     @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="mb-3">
-                    <label for="role" class="form-label">Role</label>
-                    <select id="role" name="role" class="form-select @error('role') is-invalid @enderror">
-                        <option value="kasir" @selected(old('role', $user->role) === 'kasir')>Kasir — POS, pesanan online, menu, stok, member</option>
-                        <option value="owner" @selected(old('role', $user->role) === 'owner')>Owner — kelola menu, stok, kasir, user, laporan</option>
-                        <option value="pelanggan" @selected(old('role', $user->role) === 'pelanggan')>Pelanggan — pesan sendiri dari HP, ambil di kasir</option>
-                    </select>
-                    @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                </div>
-                <div class="mb-3">
                     <label for="password" class="form-label">{{ $user->exists ? 'Password Baru' : 'Password' }}</label>
                     <input type="password" id="password" name="password" class="form-control @error('password') is-invalid @enderror"
                            {{ $user->exists ? '' : 'required' }} minlength="6" autocomplete="new-password">
@@ -45,7 +36,7 @@
                 </div>
 
                 <button class="btn btn-coffee">Simpan</button>
-                <a href="{{ route('users.index') }}" class="btn btn-outline-secondary">Kembali</a>
+                <a href="{{ route('akun-kasir.index') }}" class="btn btn-outline-secondary">Kembali</a>
             </form>
         </div>
     </div>

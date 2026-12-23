@@ -5,14 +5,16 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 /**
  * Akun login aplikasi. Role:
- * - owner     : mengelola menu, stok, kasir, user; melihat riwayat transaksi dan laporan.
+ * - owner     : melihat dashboard, riwayat transaksi, laporan, daftar member; mengelola akun kasir.
  * - kasir     : melayani transaksi POS & pesanan online; mengelola menu, stok, dan member.
  * - pelanggan : memesan sendiri dari HP, membayar via VA/QRIS, lalu mengambil di kasir.
+ *               Setiap pelanggan otomatis menjadi member (Silver/Gold) dan mengumpulkan poin.
  */
 class User extends Authenticatable
 {
@@ -47,6 +49,18 @@ class User extends Authenticatable
     public function isPelanggan(): bool
     {
         return $this->role === self::ROLE_PELANGGAN;
+    }
+
+    /** Data member milik akun pelanggan ini. */
+    public function member(): HasOne
+    {
+        return $this->hasOne(Member::class, 'id_user');
+    }
+
+    /** Ambil data member pelanggan; dibuat (0 poin) bila belum ada. */
+    public function pastikanMember(): Member
+    {
+        return $this->member()->firstOrCreate([], ['nama_member' => mb_substr($this->name, 0, 100), 'total_poin' => 0]);
     }
 
     /** Isi keranjang pelanggan (sebelum menekan tombol Pesan). */

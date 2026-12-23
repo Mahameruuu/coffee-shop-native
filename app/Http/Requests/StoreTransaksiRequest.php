@@ -19,7 +19,6 @@ class StoreTransaksiRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'id_kasir' => ['required', 'integer', 'exists:kasir,id_kasir'],
             'id_member' => ['nullable', 'integer', 'exists:member,id_member'],
             'voucher' => ['nullable', 'numeric', 'min:0'],
             'uang_tunai' => ['required', 'numeric', 'min:0'],

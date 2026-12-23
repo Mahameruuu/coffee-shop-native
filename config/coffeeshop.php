@@ -25,6 +25,9 @@ return [
     // Setiap kelipatan nilai ini (dari total bayar) member mendapat 1 poin.
     'rupiah_per_poin' => 10000,
 
+    // Tipe member ditentukan otomatis dari total poin: poin >= nilai ini = Gold, di bawahnya = Silver.
+    'poin_member_gold' => 100,
+
     // Batas stok yang dianggap "menipis" (ditandai di halaman stok & POS).
     'stok_minimum' => 5,
 

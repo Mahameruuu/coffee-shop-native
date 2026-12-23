@@ -2,15 +2,13 @@
 
 namespace Database\Seeders;
 
-use App\Models\Kasir;
 use App\Models\Member;
-use App\Models\Menu;
-use App\Models\StokMutasi;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
 /**
- * Data awal aplikasi. Jalankan: php artisan migrate:fresh --seed
+ * Data awal aplikasi (akun demo). Jalankan: php artisan migrate:fresh --seed
+ * Untuk data presentasi, lihat PresentasiSeeder.
  *
  * Aman dijalankan berulang (php artisan db:seed): data yang sudah ada
  * dilewati, hanya data yang belum ada yang ditambahkan.
@@ -19,10 +17,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $owner = User::firstOrCreate(
-            ['email' => 'owner@coffee.com'],
-            ['name' => 'Owner Coffee', 'password' => 'owner123', 'role' => User::ROLE_OWNER],
-        );
+        $this->call(DataDasarSeeder::class); // akun owner + menu
 
         User::firstOrCreate(
             ['email' => 'kasir@coffee.com'],
@@ -33,42 +28,10 @@ class DatabaseSeeder extends Seeder
         User::firstOrCreate(
             ['email' => 'pelanggan@coffee.com'],
             ['name' => 'Pelanggan Demo', 'password' => 'pelanggan123', 'role' => User::ROLE_PELANGGAN],
-        );
+        )->pastikanMember(); // setiap pelanggan otomatis menjadi member
 
-        foreach (['Kasir Pagi', 'Kasir Sore'] as $nama) {
-            Kasir::firstOrCreate(['nama_kasir' => $nama], ['id_cabang' => 1]);
-        }
-
-        foreach (['Member Umum' => 10, 'Member Gold' => 100] as $nama => $poin) {
+        foreach (['Rizky Pratama' => 10, 'Dewi Lestari' => 100] as $nama => $poin) {
             Member::firstOrCreate(['nama_member' => $nama], ['total_poin' => $poin]);
-        }
-
-        $menus = [
-            ['Espresso', 18000, 50],
-            ['Americano', 22000, 50],
-            ['Cappuccino', 25000, 40],
-            ['Cafe Latte', 28000, 40],
-            ['Croissant', 20000, 15],
-        ];
-
-        foreach ($menus as [$nama, $harga, $stok]) {
-            $menu = Menu::firstOrCreate(
-                ['nama_menu' => $nama],
-                ['harga' => $harga, 'stok' => $stok, 'aktif' => true],
-            );
-
-            // Stok awal hanya dicatat untuk menu yang baru dibuat.
-            if ($menu->wasRecentlyCreated) {
-                StokMutasi::create([
-                    'id_menu' => $menu->id_menu,
-                    'id_user' => $owner->id,
-                    'jenis' => 'masuk',
-                    'jumlah' => $stok,
-                    'stok_sebelum' => 0,
-                    'stok_sesudah' => $stok,
-                    'keterangan' => 'Stok awal',
-                ]);
-            }
         }
     }
 }

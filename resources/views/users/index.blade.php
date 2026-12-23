@@ -1,11 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'Data User')
+@section('title', 'Akun Kasir')
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">Master User</h1>
-        <a href="{{ route('users.create') }}" class="btn btn-coffee"><i class="bi bi-plus-lg"></i> Tambah User</a>
+        <div>
+            <h1 class="h3 mb-0">Akun Kasir</h1>
+            <div class="text-muted small">Akun login untuk kasir (anak buah owner).</div>
+        </div>
+        <a href="{{ route('akun-kasir.create') }}" class="btn btn-coffee"><i class="bi bi-plus-lg"></i> Tambah Kasir</a>
     </div>
 
     <div class="card border-0 shadow-sm">
@@ -14,23 +17,20 @@
             <div class="table-responsive">
                 <table class="table table-striped align-middle mb-0">
                     <thead class="table-light">
-                    <tr><th>Nama</th><th>Email</th><th>Role</th><th class="text-end">Aksi</th></tr>
+                    <tr><th>Nama</th><th>Email</th><th class="text-end">Aksi</th></tr>
                     </thead>
                     <tbody>
                     @forelse ($users as $user)
                         <tr>
-                            <td>{{ $user->name }} @if ($user->is(auth()->user())) <span class="badge text-bg-secondary">Anda</span> @endif</td>
+                            <td>{{ $user->name }}</td>
                             <td>{{ $user->email }}</td>
-                            <td><span class="badge {{ $user->isOwner() ? 'text-bg-warning' : ($user->isPelanggan() ? 'text-bg-success' : 'text-bg-info') }}">{{ ucfirst($user->role) }}</span></td>
                             <td class="text-end text-nowrap">
-                                <a href="{{ route('users.edit', $user) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
-                                @unless ($user->is(auth()->user()))
-                                    @include('partials.tombol-hapus', ['action' => route('users.destroy', $user), 'pesan' => 'Hapus user ini?'])
-                                @endunless
+                                <a href="{{ route('akun-kasir.edit', $user) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                @include('partials.tombol-hapus', ['action' => route('akun-kasir.destroy', $user), 'pesan' => 'Hapus akun kasir ini?'])
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="text-center text-muted py-4">Data belum tersedia.</td></tr>
+                        <tr><td colspan="3" class="text-center text-muted py-4">Belum ada akun kasir.</td></tr>
                     @endforelse
                     </tbody>
                 </table>

@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Kasir;
 use App\Models\Member;
 use App\Models\Menu;
 use App\Models\StokMutasi;
@@ -19,7 +18,8 @@ class StokDanMasterDataTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->actingAs($this->owner());
+        // Menu & stok dikelola kasir.
+        $this->actingAs($this->kasirUser());
     }
 
     // ---------- Stok ----------
@@ -83,8 +83,7 @@ class StokDanMasterDataTest extends TestCase
 
     public function test_menu_yang_pernah_terjual_tidak_bisa_dihapus(): void
     {
-        $this->actingAs($this->kasirUser())->post(route('transaksi.store'), $this->dataTransaksi());
-        $this->actingAs($this->owner());
+        $this->post(route('transaksi.store'), $this->dataTransaksi());
         $menu = $this->menu('Cappuccino');
 
         $this->delete(route('menu.destroy', $menu))->assertSessionHas('error');
@@ -104,7 +103,7 @@ class StokDanMasterDataTest extends TestCase
     {
         // Member dikelola kasir.
         $this->actingAs($this->kasirUser());
-        $this->post(route('member.store'), ['nama_member' => 'Budi', 'total_poin' => 0])->assertRedirect(route('member.index'));
+        $this->post(route('member.store'), ['nama_member' => 'Budi', 'total_poin' => 0])->assertRedirect(route('member.index', ['tipe' => 'silver']));
         $budi = Member::where('nama_member', 'Budi')->firstOrFail();
 
         $this->put(route('member.update', $budi), ['nama_member' => 'Budi S', 'total_poin' => -5])->assertSessionHasErrors('total_poin');
@@ -115,31 +114,56 @@ class StokDanMasterDataTest extends TestCase
         $this->assertModelMissing($budi);
     }
 
-    public function test_member_dan_kasir_yang_punya_transaksi_tidak_bisa_dihapus(): void
+    public function test_daftar_member_difilter_gold_dan_silver(): void
+    {
+        // Seeder: Rizky Pratama (10 poin) = Silver, Dewi Lestari (100 poin) = Gold.
+        Member::create(['nama_member' => 'Sari', 'total_poin' => 99]);
+        Member::create(['nama_member' => 'Andi', 'total_poin' => 250]);
+        $this->actingAs($this->kasirUser());
+
+        // Default tab Gold.
+        $this->get(route('member.index'))->assertOk()
+            ->assertSeeInOrder(['Andi', 'Dewi Lestari'])           // urut poin terbanyak
+            ->assertDontSee('Sari')->assertDontSee('Rizky Pratama');
+
+        $this->get(route('member.index', ['tipe' => 'silver']))->assertOk()
+            ->assertSee('Sari')->assertSee('1 poin lagi ke Gold')->assertSee('Rizky Pratama')
+            ->assertDontSee('Andi');
+
+        // Pencarian tetap di dalam tipe yang dipilih; tipe tidak dikenal kembali ke Gold.
+        $this->get(route('member.index', ['tipe' => 'silver', 'search' => 'sar']))->assertSee('Sari')->assertDontSee('Rizky Pratama');
+        $this->get(route('member.index', ['tipe' => 'platinum']))->assertOk()->assertSee('Andi')->assertDontSee('Sari');
+
+        // Naik ke Gold otomatis begitu poin mencapai batas.
+        $sari = Member::where('nama_member', 'Sari')->first();
+        $sari->increment('total_poin');
+        $this->assertSame('gold', $sari->fresh()->tipe());
+    }
+
+    public function test_owner_hanya_bisa_melihat_daftar_member(): void
     {
         $member = Member::first();
-        $kasir = Kasir::first();
-        $this->actingAs($this->kasirUser());
-        $this->post(route('transaksi.store'), $this->dataTransaksi(['id_member' => $member->id_member, 'id_kasir' => $kasir->id_kasir]));
+        $this->actingAs($this->owner());
+
+        $this->get(route('member.index', ['tipe' => 'silver']))->assertOk()
+            ->assertSee('Rizky Pratama')->assertDontSee('Tambah Member')->assertDontSee(route('member.edit', $member));
+        $this->get(route('member.create'))->assertForbidden();
+        $this->post(route('member.store'), ['nama_member' => 'X', 'total_poin' => 0])->assertForbidden();
+        $this->delete(route('member.destroy', $member))->assertForbidden();
+    }
+
+    public function test_member_dan_akun_kasir_yang_punya_transaksi_tidak_bisa_dihapus(): void
+    {
+        $member = Member::first();
+        $kasir = $this->kasirUser();
+        $this->actingAs($kasir);
+        $this->post(route('transaksi.store'), $this->dataTransaksi(['id_member' => $member->id_member]));
         $this->delete(route('member.destroy', $member))->assertSessionHas('error');
 
         $this->actingAs($this->owner());
-        $this->delete(route('kasir.destroy', $kasir))->assertSessionHas('error');
+        $this->delete(route('akun-kasir.destroy', $kasir))->assertSessionHas('error');
         $this->assertModelExists($member);
         $this->assertModelExists($kasir);
-    }
-
-    public function test_crud_kasir(): void
-    {
-        $this->post(route('kasir.store'), ['nama_kasir' => 'Kasir Malam', 'id_cabang' => ''])->assertRedirect(route('kasir.index'));
-        $kasir = Kasir::where('nama_kasir', 'Kasir Malam')->firstOrFail();
-        $this->assertNull($kasir->id_cabang);
-
-        $this->put(route('kasir.update', $kasir), ['nama_kasir' => 'Kasir Malam 2', 'id_cabang' => 2]);
-        $this->assertSame('Kasir Malam 2', $kasir->fresh()->nama_kasir);
-
-        $this->delete(route('kasir.destroy', $kasir));
-        $this->assertModelMissing($kasir);
     }
 
     public function test_kasir_bisa_mengelola_menu_dan_stok(): void
@@ -160,49 +184,58 @@ class StokDanMasterDataTest extends TestCase
         $this->delete(route('menu.destroy', $menu))->assertSessionHas('success');
     }
 
-    // ---------- Users ----------
+    // ---------- Akun Kasir (dikelola owner) ----------
 
-    public function test_tambah_dan_edit_user(): void
+    public function test_owner_menambah_dan_mengedit_akun_kasir(): void
     {
-        $this->post(route('users.store'), [
-            'name' => 'Kasir Baru', 'email' => 'baru@coffee.com', 'role' => 'kasir',
-            'password' => 'rahasia1', 'password_confirmation' => 'rahasia1',
-        ])->assertRedirect(route('users.index'));
+        $this->actingAs($this->owner());
 
-        $this->post(route('users.store'), [
-            'name' => 'Dobel', 'email' => 'baru@coffee.com', 'role' => 'kasir',
+        $this->post(route('akun-kasir.store'), [
+            'name' => 'Kasir Baru', 'email' => 'baru@coffee.com', 'role' => 'owner', // role diabaikan
+            'password' => 'rahasia1', 'password_confirmation' => 'rahasia1',
+        ])->assertRedirect(route('akun-kasir.index'));
+
+        $this->post(route('akun-kasir.store'), [
+            'name' => 'Dobel', 'email' => 'baru@coffee.com',
             'password' => 'rahasia1', 'password_confirmation' => 'rahasia1',
         ])->assertSessionHasErrors('email');
 
         $user = User::where('email', 'baru@coffee.com')->firstOrFail();
+        $this->assertSame(User::ROLE_KASIR, $user->role);
+
         $passwordLama = $user->password;
-        $this->put(route('users.update', $user), ['name' => 'Kasir Baru 2', 'email' => 'baru@coffee.com', 'role' => 'kasir', 'password' => '']);
+        $this->put(route('akun-kasir.update', $user), ['name' => 'Kasir Baru 2', 'email' => 'baru@coffee.com', 'role' => 'owner', 'password' => '']);
         $this->assertSame('Kasir Baru 2', $user->fresh()->name);
+        $this->assertSame(User::ROLE_KASIR, $user->fresh()->role);
         $this->assertSame($passwordLama, $user->fresh()->password);
+
+        $this->get(route('akun-kasir.index'))->assertSee('Kasir Baru 2')->assertDontSee('owner@coffee.com');
+
+        // Kasir baru bisa login.
+        $this->post(route('logout'));
+        $this->post(route('admin.login.attempt'), ['email' => 'baru@coffee.com', 'password' => 'rahasia1'])
+            ->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($user->fresh());
     }
 
-    public function test_owner_tidak_bisa_menurunkan_role_sendiri_atau_menghapus_diri_sendiri(): void
+    public function test_owner_menghapus_akun_kasir(): void
+    {
+        $this->actingAs($this->owner());
+        $kasir = $this->kasirUser();
+
+        $this->delete(route('akun-kasir.destroy', $kasir))->assertSessionHas('success');
+        $this->assertModelMissing($kasir);
+    }
+
+    public function test_halaman_akun_kasir_tidak_bisa_mengubah_owner_atau_pelanggan(): void
     {
         $owner = $this->owner();
+        $this->actingAs($owner);
 
-        $this->put(route('users.update', $owner), ['name' => $owner->name, 'email' => $owner->email, 'role' => 'kasir'])
-            ->assertSessionHas('error');
-        $this->assertTrue($owner->fresh()->isOwner());
-
-        $this->delete(route('users.destroy', $owner))->assertSessionHas('error');
+        $this->get(route('akun-kasir.edit', $owner))->assertNotFound();
+        $this->put(route('akun-kasir.update', $owner), ['name' => 'X', 'email' => $owner->email])->assertNotFound();
+        $this->delete(route('akun-kasir.destroy', $owner))->assertNotFound();
+        $this->delete(route('akun-kasir.destroy', $this->pelanggan()))->assertNotFound();
         $this->assertModelExists($owner);
-    }
-
-    public function test_owner_terakhir_tidak_bisa_dihapus_oleh_owner_lain_yang_baru(): void
-    {
-        $ownerKedua = User::factory()->owner()->create();
-        $this->actingAs($ownerKedua);
-
-        // Masih ada 2 owner: boleh hapus owner pertama.
-        $this->delete(route('users.destroy', $this->owner()))->assertSessionHas('success');
-
-        // Kasir boleh dihapus.
-        $this->delete(route('users.destroy', $this->kasirUser()))->assertSessionHas('success');
-        $this->assertSame(1, User::where('role', '!=', User::ROLE_PELANGGAN)->count());
     }
 }

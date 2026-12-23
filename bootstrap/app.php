@@ -19,6 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Pengguna yang sudah login dan membuka /login diarahkan ke dashboard.
         $middleware->redirectUsersTo('/');
+
+        // Tamu yang membuka halaman pelanggan diarahkan ke Login Pelanggan,
+        // selain itu (halaman owner/kasir) ke Login Owner & Kasir.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('/', 'pesan', 'keranjang*', 'pesanan*', 'profil')
+            ? route('login')
+            : route('admin.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

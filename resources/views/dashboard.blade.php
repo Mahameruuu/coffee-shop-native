@@ -22,8 +22,8 @@
             $cards[] = ['Pendapatan Bulan Ini', rupiah($pendapatanBulanIni), 'bi-calendar-check', 'info'];
         } else {
             $cards[] = ['Pesanan Online Diproses', $pesananOnlineDiproses, 'bi-phone', 'warning', route('pesanan-online.index')];
+            $cards[] = ['Menu Stok Menipis', $stokMenipis->count(), 'bi-box-seam', 'danger', route('stok.index')];
         }
-        $cards[] = ['Menu Stok Menipis', $stokMenipis->count(), 'bi-box-seam', 'danger', route('stok.index')];
     @endphp
 
     <div class="row g-3 mb-4">
@@ -45,7 +45,7 @@
     </div>
 
     <div class="row g-4">
-        <div class="col-xl-8">
+        <div class="{{ isset($stokMenipis) ? 'col-xl-8' : 'col-12' }}">
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
                     <h2 class="h6 mb-0">Transaksi Terbaru</h2>
@@ -74,6 +74,7 @@
             </div>
         </div>
 
+        @isset($stokMenipis)
         <div class="col-xl-4">
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
@@ -92,5 +93,6 @@
                 </ul>
             </div>
         </div>
+        @endisset
     </div>
 @endsection

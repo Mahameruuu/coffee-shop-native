@@ -58,6 +58,25 @@ class LaporanTest extends TestCase
             ->assertSeeInOrder(['Oktober', 'Rp 111.000', 'November', 'Rp 19.980']);
     }
 
+    public function test_grafik_dan_navigasi_periode(): void
+    {
+        $this->get(route('laporan.show', ['bulanan', 'bulan' => 11, 'tahun' => 2026]))->assertOk()
+            ->assertSee('Pendapatan per Tanggal')
+            ->assertSee('Tertinggi:')
+            // Tombol bulan sebelumnya ada; bulan berikutnya belum terjadi (waktu tes = November 2026) jadi tidak ditautkan.
+            ->assertSee(route('laporan.show', ['jenis' => 'bulanan', 'bulan' => 10, 'tahun' => 2026]))
+            ->assertDontSee(route('laporan.show', ['jenis' => 'bulanan', 'bulan' => 12, 'tahun' => 2026]));
+
+        // Periode tanpa penjualan menampilkan pesan ramah, bukan grafik kosong.
+        $this->get(route('laporan.show', ['harian', 'tanggal' => '2025-01-01']))->assertOk()
+            ->assertSee('Belum ada penjualan pada periode ini')
+            ->assertSee('Rp 0');
+
+        $data = app(\App\Services\LaporanService::class)->buat('tahunan', request()->merge(['tahun' => 2026]));
+        $this->assertSame(12, $data['grafik']->count());
+        $this->assertEquals(111000, $data['grafik'][9]['total_pendapatan']); // Oktober
+    }
+
     public function test_export_pdf_dan_excel(): void
     {
         $pdf = $this->get(route('laporan.export', ['bulanan', 'pdf', 'bulan' => 10, 'tahun' => 2026]));

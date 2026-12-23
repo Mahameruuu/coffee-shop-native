@@ -21,14 +21,15 @@ class DashboardController extends Controller
         $data = [
             'transaksiHariIni' => (clone $hariIni)->count(),
             'pendapatanHariIni' => (float) (clone $hariIni)->sum('total_bayar'),
-            'pesananOnlineDiproses' => Transaksi::online()->where('status', Transaksi::STATUS_DIPROSES)->count(),
-            // Owner & kasir sama-sama mengelola stok, jadi keduanya melihat stok menipis.
-            'stokMenipis' => Menu::aktif()->where('stok', '<=', config('coffeeshop.stok_minimum'))->orderBy('stok')->get(),
-            'transaksiTerbaru' => Transaksi::terbayar()->with(['kasir', 'member', 'user'])->latest('tanggal_waktu')->limit(5)->get(),
+            'transaksiTerbaru' => Transaksi::terbayar()->with(['member', 'user'])->latest('tanggal_waktu')->limit(5)->get(),
         ];
 
         if (auth()->user()->isOwner()) {
             $data['pendapatanBulanIni'] = (float) Transaksi::terbayar()->whereBetween('tanggal_waktu', [now()->startOfMonth(), now()->endOfMonth()])->sum('total_bayar');
+        } else {
+            // Stok dikelola kasir, jadi hanya kasir yang melihat pesanan online & stok menipis.
+            $data['pesananOnlineDiproses'] = Transaksi::online()->where('status', Transaksi::STATUS_DIPROSES)->count();
+            $data['stokMenipis'] = Menu::aktif()->where('stok', '<=', config('coffeeshop.stok_minimum'))->orderBy('stok')->get();
         }
 
         return view('dashboard', $data);

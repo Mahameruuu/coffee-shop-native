@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Keranjang;
+use App\Models\Member;
 use App\Models\Menu;
 use App\Models\Transaksi;
 use App\Models\User;
@@ -12,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Alur pesanan online (pelanggan memesan sendiri dari HP):
  *  1. buat()       : isi keranjang -> transaksi "menunggu_pembayaran" (stok belum berkurang).
- *  2. bayar()      : pembayaran VA/QRIS diterima -> stok berkurang, status "diproses".
+ *  2. bayar()      : pembayaran VA/QRIS diterima -> stok berkurang, poin member bertambah, status "diproses".
  *  3. selesaikan() : kasir/owner klik "Pesanan Selesai" -> status "selesai", siap diambil.
  *  Selama belum dibayar, pelanggan boleh batalkan().
  *
@@ -49,16 +50,17 @@ class PesananOnlineService
                 $subtotal += $item->subtotal();
             }
 
-            // Pesanan online: tanpa voucher, tanpa diskon, tanpa poin member.
-            $ringkasan = TransaksiService::hitungRingkasan($subtotal, 0, 0, false);
+            // Pesanan online: tanpa voucher & diskon. Pelanggan otomatis member, jadi mendapat poin
+            // (poin baru ditambahkan ke member saat pembayaran diterima).
+            $member = $pelanggan->pastikanMember();
+            $ringkasan = TransaksiService::hitungRingkasan($subtotal, 0, 0, true);
             $waktu = now();
             $noBon = $this->transaksiService->nomorBonBerikutnya($waktu);
 
             $pesanan = Transaksi::create([
                 'no_bon' => $noBon,
                 'tanggal_waktu' => $waktu,
-                'id_kasir' => null,
-                'id_member' => null,
+                'id_member' => $member->id_member,
                 'id_user' => $pelanggan->id,
                 'sumber' => Transaksi::SUMBER_ONLINE,
                 'metode_bayar' => $metode,
@@ -70,7 +72,7 @@ class PesananOnlineService
                 'total_bayar' => $ringkasan['total_bayar'],
                 'uang_tunai' => 0,
                 'kembalian' => 0,
-                'poin_transaksi' => 0,
+                'poin_transaksi' => $ringkasan['poin'],
             ]);
 
             foreach ($keranjang as $item) {
@@ -114,6 +116,10 @@ class PesananOnlineService
 
             foreach ($pesanan->details as $detail) {
                 $this->stokService->catat($menus->get($detail->id_menu), 'penjualan', -$detail->qty, $pesanan->user, $pesanan, $pesanan->no_bon);
+            }
+
+            if ($pesanan->id_member && $pesanan->poin_transaksi > 0) {
+                Member::whereKey($pesanan->id_member)->increment('total_poin', $pesanan->poin_transaksi);
             }
 
             $pesanan->update([

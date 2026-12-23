@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan Penjelasan Fitur - Aplikasi Kasir Coffee Shop</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm; }
+  :root { --coffee-dark: #3f2b1d; --coffee: #7a4b2c; --coffee-light: #f4ebe3; --line: #dccdbf; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 10pt; line-height: 1.5; color: #1f2328; }
+  h1 { font-size: 17pt; color: var(--coffee-dark); margin: 0 0 4mm; padding-bottom: 2mm; border-bottom: 2.5px solid var(--coffee); break-after: avoid; }
+  h2 { font-size: 12.5pt; color: var(--coffee); margin: 6mm 0 1.5mm; break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 3mm 0 1mm; break-after: avoid; }
+  p { margin: 1.5mm 0; }
+  ul, ol { margin: 1.5mm 0; padding-left: 6mm; }
+  li { margin: 0.6mm 0; }
+  .bab { break-before: page; }
+  .fitur { break-before: page; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 2.5mm; font-size: 8.8pt; }
+  th, td { border: 1px solid var(--line); padding: 1.2mm 2.2mm; text-align: left; vertical-align: top; }
+  th { background: var(--coffee-light); color: var(--coffee-dark); }
+  tr { break-inside: avoid; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 8.6pt; background: #f3eee9; padding: 0 1mm; border-radius: 2px; }
+  .muted { color: #6b5d52; }
+  .catatan { background: #fbf6f1; border-left: 3px solid var(--coffee); padding: 2mm 3.5mm; margin: 2.5mm 0; font-size: 9.3pt; break-inside: avoid; }
+  .ya { color: #2f7a3a; font-weight: 700; text-align: center; }
+  .tidak { color: #9a8a7c; text-align: center; }
+  .lihat { color: #8a6a1f; text-align: center; }
+
+  /* ---------- Kotak info fitur ---------- */
+  .info { display: grid; grid-template-columns: 24mm 1fr; border: 1px solid var(--line); border-radius: 4px; margin: 2mm 0 3mm; font-size: 9pt; break-inside: avoid; }
+  .info div { padding: 1.2mm 2.5mm; border-bottom: 1px solid var(--line); }
+  .info div:nth-last-child(-n+2) { border-bottom: 0; }
+  .info .k { background: var(--coffee-light); color: var(--coffee-dark); font-weight: 600; }
+
+  /* ---------- Gambar ---------- */
+  figure { margin: 3mm 0 4mm; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; border: 1px solid var(--line); border-radius: 4px; }
+  figure.sedang img { max-height: 84mm; }
+  figure.t120 img { max-height: 120mm; }
+  figure.mini img { max-height: 60mm; }
+  .samping { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; break-inside: avoid; }
+  .samping figure { margin: 0; }
+  figure.hp img { max-height: 100mm; }
+  figure.tinggi img { max-height: 150mm; }
+  figure.kecil img { max-height: 72mm; }
+  figcaption { margin-top: 1.5mm; font-size: 8.8pt; color: #6b5d52; font-style: italic; }
+  .dua { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; align-items: start; break-inside: avoid; }
+  .dua figure { margin: 2mm 0; }
+
+  /* ---------- Sampul ---------- */
+  .sampul { height: 255mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .sampul-atas { background: linear-gradient(135deg, var(--coffee-dark), var(--coffee)); color: #fff; border-radius: 6px; padding: 22mm 14mm 16mm; }
+  .sampul-atas .label { font-size: 10pt; letter-spacing: .15em; text-transform: uppercase; opacity: .85; }
+  .sampul-atas .judul { font-size: 26pt; font-weight: 700; line-height: 1.2; margin: 5mm 0 3mm; }
+  .sampul-atas .sub { font-size: 13pt; opacity: .95; }
+  .sampul-tengah { text-align: center; }
+  .sampul-tengah img { width: 150mm; border: 1px solid var(--line); border-radius: 4px; }
+  .identitas { width: 120mm; margin: 0 auto; font-size: 10.5pt; }
+  .identitas td { border: 0; padding: 1.4mm 0; }
+  .identitas td:first-child { width: 38mm; color: #6b5d52; }
+  .identitas .isian { border-bottom: 1px dotted #9a8a7c; }
+
+  /* ---------- Daftar isi ---------- */
+  .toc { list-style: none; padding: 0; font-size: 10.5pt; }
+  .toc > li { margin: 2.2mm 0; font-weight: 600; }
+  .toc ol { list-style: none; padding-left: 8mm; font-weight: 400; margin: 1mm 0 0; columns: 2; column-gap: 8mm; }
+  .toc ol li { margin: .8mm 0; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ======================= SAMPUL ======================= -->
+<section class="sampul">
+  <div class="sampul-atas">
+    <div class="label">Laporan Tugas Akhir Praktikum</div>
+    <div class="judul">Laporan Penjelasan<br>Fitur Aplikasi</div>
+    <div class="sub">Aplikasi Kasir (Point of Sale) Coffee Shop</div>
+  </div>
+  <div class="sampul-tengah">
+    <img src="screenshots/fitur/11-transaksi-pos.png" alt="Halaman Transaksi">
+  </div>
+  <table class="identitas">
+    <tr><td>Nama Mahasiswa</td><td class="isian">&nbsp;</td></tr>
+    <tr><td>NIM</td><td class="isian">&nbsp;</td></tr>
+    <tr><td>Mata Kuliah / Kelas</td><td class="isian">&nbsp;</td></tr>
+    <tr><td>Tanggal</td><td>24 Desember 2026</td></tr>
+  </table>
+</section>
+
+<!-- ======================= DAFTAR ISI ======================= -->
+<section class="bab">
+  <h1>Daftar Isi</h1>
+  <ul class="toc">
+    <li>1. Pendahuluan
+      <ol><li>1.1 Gambaran Sistem</li><li>1.2 Pengguna dan Hak Akses</li><li>1.3 Aturan Bisnis</li><li>1.4 Akun untuk Presentasi</li></ol>
+    </li>
+    <li>2. Fitur Umum (Login dan Keamanan)
+      <ol><li>2.1 Login Pelanggan</li><li>2.2 Login Owner &amp; Kasir</li><li>2.3 Daftar Akun Pelanggan</li><li>2.4 Login di Halaman yang Salah</li><li>2.5 Pembatasan Akses</li></ol>
+    </li>
+    <li>3. Fitur Kasir
+      <ol><li>3.1 Dashboard Kasir</li><li>3.2 Transaksi</li><li>3.3 Struk</li><li>3.4 Pesanan Online</li><li>3.5 Riwayat dan Detail Transaksi</li><li>3.6 Kelola Menu</li><li>3.7 Kelola Stok</li><li>3.8 Member Gold dan Silver</li></ol>
+    </li>
+    <li>4. Fitur Pelanggan
+      <ol><li>4.1 Pesan Menu dan Keranjang</li><li>4.2 Konfirmasi Pesanan</li><li>4.3 Pembayaran QRIS dan Virtual Account</li><li>4.4 Status Pesanan dan Struk Online</li><li>4.5 Pesanan Saya</li><li>4.6 Profil Saya (Kartu Member)</li><li>4.7 Tampilan di HP</li></ol>
+    </li>
+    <li>5. Fitur Owner
+      <ol><li>5.1 Dashboard Owner</li><li>5.2 Laporan Penjualan</li><li>5.3 Export PDF dan Excel</li><li>5.4 Daftar Member (Lihat Saja)</li><li>5.5 Akun Kasir</li></ol>
+    </li>
+    <li>6. Penutup
+      <ol><li>6.1 Ringkasan Fitur</li><li>6.2 Catatan</li></ol>
+    </li>
+  </ul>
+</section>
+
+<!-- ======================= 1. PENDAHULUAN ======================= -->
+<section class="bab">
+  <h1>1. Pendahuluan</h1>
+
+  <h2>1.1 Gambaran Sistem</h2>
+  <p>Aplikasi ini adalah sistem kasir (Point of Sale) berbasis web untuk sebuah coffee shop yang hanya punya satu toko. Ada dua cara pembeli memesan:</p>
+  <ol>
+    <li><b>Pesan langsung di kasir.</b> Kasir memilih menu di halaman Transaksi, menerima uang tunai, lalu mencetak struk.</li>
+    <li><b>Pesan online.</b> Pelanggan memesan sendiri dari HP, membayar lewat QRIS atau Virtual Account (simulasi), lalu mengambil pesanan di kasir.</li>
+  </ol>
+  <p>Setiap penjualan otomatis mengurangi stok menu dan menambah poin member. Owner memantau hasil penjualan lewat dashboard dan laporan, tanpa perlu ikut melayani pembeli.</p>
+  <p class="muted">Teknologi: Laravel 13 (PHP 8.4+), database MySQL, Bootstrap 5. Seluruh tampilan berbahasa Indonesia.</p>
+
+  <h2>1.2 Pengguna dan Hak Akses</h2>
+  <p>Aplikasi punya tiga peran. Setiap peran hanya melihat menu yang menjadi tugasnya.</p>
+  <table>
+    <tr><th style="width:34%">Fitur</th><th>Owner</th><th>Kasir</th><th>Pelanggan</th></tr>
+    <tr><td>Dashboard</td><td class="ya">Ya</td><td class="ya">Ya</td><td class="tidak">-</td></tr>
+    <tr><td>Transaksi (melayani pembeli)</td><td class="tidak">-</td><td class="ya">Ya</td><td class="tidak">-</td></tr>
+    <tr><td>Pesanan Online (menyelesaikan)</td><td class="tidak">-</td><td class="ya">Ya</td><td class="tidak">-</td></tr>
+    <tr><td>Riwayat &amp; detail transaksi</td><td class="ya">Ya</td><td class="ya">Ya</td><td class="tidak">-</td></tr>
+    <tr><td>Kelola menu dan stok</td><td class="tidak">-</td><td class="ya">Ya</td><td class="tidak">-</td></tr>
+    <tr><td>Member Gold/Silver</td><td class="lihat">Lihat saja</td><td class="ya">Kelola</td><td class="tidak">-</td></tr>
+    <tr><td>Akun Kasir</td><td class="ya">Ya</td><td class="tidak">-</td><td class="tidak">-</td></tr>
+    <tr><td>Laporan penjualan + export</td><td class="ya">Ya</td><td class="tidak">-</td><td class="tidak">-</td></tr>
+    <tr><td>Pesan menu, bayar, pesanan saya</td><td class="tidak">-</td><td class="tidak">-</td><td class="ya">Ya</td></tr>
+    <tr><td>Profil Saya (kartu member)</td><td class="tidak">-</td><td class="tidak">-</td><td class="ya">Ya</td></tr>
+  </table>
+  <p>Cara mendapatkan akun: <b>owner</b> sudah disiapkan oleh sistem, <b>kasir</b> dibuatkan oleh owner, dan <b>pelanggan</b> mendaftar sendiri lewat halaman Daftar.</p>
+
+  <h2>1.3 Aturan Bisnis</h2>
+  <p>Semua angka di bawah disimpan di satu file pengaturan (<code>config/coffeeshop.php</code>), jadi cukup diubah di satu tempat.</p>
+  <table>
+    <tr><th style="width:30%">Aturan</th><th>Penjelasan</th></tr>
+    <tr><td>PPN 11%</td><td>Dihitung dari subtotal, <b>sebelum</b> voucher dikurangi.</td></tr>
+    <tr><td>Rumus total</td><td>Total = subtotal (setelah diskon per item) + PPN 11% &minus; voucher.</td></tr>
+    <tr><td>Poin member</td><td>1 poin untuk setiap kelipatan Rp10.000 dari total bayar. Hanya untuk pembeli yang terdaftar sebagai member.</td></tr>
+    <tr><td>Tipe member</td><td>Dihitung otomatis dari poin: <b>100 poin ke atas = Gold</b>, di bawahnya = Silver.</td></tr>
+    <tr><td>Nomor bon</td><td>Format <code>TRX-YYYYMMDD-NNNN</code>, berurutan per hari, misalnya <code>TRX-20261224-0001</code>.</td></tr>
+    <tr><td>Stok menipis</td><td>Stok 5 atau kurang diberi tanda di halaman Stok dan Dashboard.</td></tr>
+    <tr><td>Status pesanan online</td><td>Menunggu pembayaran &rarr; Diproses &rarr; Selesai (atau Dibatalkan). Stok dan poin baru berubah saat pesanan dibayar.</td></tr>
+  </table>
+
+  <h2>1.4 Akun untuk Presentasi</h2>
+  <p>Data presentasi dibuat dengan perintah <code>php artisan migrate:fresh --seed --seeder=PresentasiSeeder</code>. Formatnya: email <code>nama@gmail.com</code>, password <code>nama123</code>.</p>
+  <table>
+    <tr><th>Peran</th><th>Email</th><th>Password</th><th>Keterangan</th></tr>
+    <tr><td>Owner</td><td>owner@coffee.com</td><td>owner123</td><td>Login di <code>/admin/login</code></td></tr>
+    <tr><td>Kasir</td><td>aji@gmail.com, salsa@gmail.com, zahra@gmail.com</td><td>aji123, salsa123, zahra123</td><td>Login di <code>/admin/login</code></td></tr>
+    <tr><td>Pelanggan Gold</td><td>raisa@gmail.com, akbar@gmail.com</td><td>raisa123, akbar123</td><td>Login di <code>/login</code></td></tr>
+    <tr><td>Pelanggan Silver</td><td>ariska@gmail.com, rangga@gmail.com</td><td>ariska123, rangga123</td><td>Login di <code>/login</code></td></tr>
+  </table>
+  <p>Data ini juga berisi 10 transaksi selama 4 hari terakhir: 7 transaksi di kasir dan 3 pesanan online (satu masih <i>Diproses</i>, agar fitur Pesanan Online bisa langsung diperagakan).</p>
+</section>
+
+<!-- ======================= 2. FITUR UMUM ======================= -->
+<section class="bab">
+  <h1>2. Fitur Umum (Login dan Keamanan)</h1>
+  <p>Halaman login dipisah menjadi dua: satu untuk pelanggan, satu untuk pengelola toko (owner dan kasir). Pelanggan tidak perlu tahu alamat halaman pengelola.</p>
+
+  <h2>2.1 Login Pelanggan</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Pelanggan</div>
+    <div class="k">Alamat</div><div><code>/login</code></div>
+  </div>
+  <p><b>Tujuan:</b> pintu masuk pelanggan untuk memesan menu dari HP.</p>
+  <p><b>Cara pakai:</b> isi email dan password, lalu tekan <b>Mulai Pesan Sekarang</b>. Pelanggan yang belum punya akun bisa menekan tautan <b>Daftar</b>.</p>
+  <p><b>Aturan:</b> email dan password wajib diisi. Login dibatasi 5 kali percobaan per menit agar tidak bisa ditebak terus-menerus.</p>
+
+  <h2>2.2 Login Owner &amp; Kasir</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Owner dan kasir</div>
+    <div class="k">Alamat</div><div><code>/admin/login</code></div>
+  </div>
+  <p><b>Tujuan:</b> pintu masuk pengelola toko. Halaman ini tidak punya tombol daftar, karena akun kasir hanya dibuat oleh owner.</p>
+  <p><b>Cara pakai:</b> isi email dan password lalu tekan <b>Masuk</b>. Sistem membuka Dashboard sesuai peran yang login.</p>
+  <div class="dua">
+    <figure><img src="screenshots/fitur/01-login-pelanggan.png" alt=""><figcaption>Gambar 2.1 Halaman login pelanggan</figcaption></figure>
+    <figure><img src="screenshots/fitur/02-login-staf.png" alt=""><figcaption>Gambar 2.2 Halaman login owner dan kasir</figcaption></figure>
+  </div>
+</section>
+
+<section class="fitur">
+  <h2>2.3 Daftar Akun Pelanggan</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Calon pelanggan (belum login)</div>
+    <div class="k">Alamat</div><div><code>/daftar</code></div>
+  </div>
+  <p><b>Tujuan:</b> pelanggan membuat akun sendiri. Hanya pelanggan yang bisa mendaftar dari halaman ini.</p>
+  <p><b>Cara pakai:</b> isi nama, email, password, dan ulangi password, lalu tekan Daftar. Setelah berhasil, pelanggan langsung masuk dan otomatis terdaftar sebagai <b>member Silver</b> dengan 0 poin.</p>
+  <p><b>Aturan:</b> email tidak boleh sama dengan akun lain, password minimal 6 karakter, dan kedua isian password harus sama.</p>
+  <figure class="kecil"><img src="screenshots/fitur/03-daftar.png" alt=""><figcaption>Gambar 2.3 Halaman daftar akun pelanggan</figcaption></figure>
+
+  <h2>2.4 Login di Halaman yang Salah</h2>
+  <p>Jika pelanggan mencoba login di halaman pengelola (atau sebaliknya), sistem menolak dan memberi tahu halaman yang benar. Password tetap diperiksa lebih dulu, jadi pesan ini hanya muncul untuk akun yang benar-benar ada.</p>
+  <figure class="kecil"><img src="screenshots/fitur/04-login-salah-halaman.png" alt=""><figcaption>Gambar 2.4 Akun pelanggan ditolak di halaman login pengelola</figcaption></figure>
+</section>
+
+<section class="fitur">
+  <h2>2.5 Pembatasan Akses</h2>
+  <p>Setiap alamat halaman dijaga sesuai peran. Jika seseorang mengetik alamat yang bukan haknya, misalnya owner membuka <code>/menu</code> yang khusus kasir, sistem menampilkan halaman <b>403 Akses Ditolak</b>. Pengguna yang belum login diarahkan ke halaman login yang sesuai: halaman pelanggan untuk alamat pelanggan, halaman pengelola untuk alamat lainnya.</p>
+  <figure class="sedang"><img src="screenshots/fitur/47-akses-ditolak.png" alt=""><figcaption>Gambar 2.5 Owner membuka halaman khusus kasir</figcaption></figure>
+  <div class="catatan">Pelanggan juga hanya bisa membuka pesanan dan keranjang miliknya sendiri. Membuka nomor pesanan milik orang lain akan ditolak.</div>
+</section>
+
+<!-- ======================= 3. FITUR KASIR ======================= -->
+<section class="bab">
+  <h1>3. Fitur Kasir</h1>
+  <p>Kasir adalah pengguna yang melayani pembeli setiap hari: mencatat transaksi, menyelesaikan pesanan online, serta mengelola menu, stok, dan member.</p>
+
+  <h2>3.1 Dashboard Kasir</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Kasir</div>
+    <div class="k">Alamat</div><div><code>/</code></div>
+  </div>
+  <p><b>Tujuan:</b> ringkasan pekerjaan hari ini dalam satu layar.</p>
+  <ul>
+    <li>Empat kartu angka: <b>Transaksi Hari Ini</b>, <b>Pendapatan Hari Ini</b>, <b>Pesanan Online Diproses</b>, dan <b>Menu Stok Menipis</b>. Dua kartu terakhir bisa diklik untuk langsung membuka halamannya.</li>
+    <li>Daftar <b>Transaksi Terbaru</b> dan daftar <b>Stok Menipis</b>.</li>
+    <li>Tombol <b>Mulai Transaksi</b> untuk langsung melayani pembeli.</li>
+  </ul>
+  <figure class="sedang"><img src="screenshots/fitur/10-dashboard-kasir.png" alt=""><figcaption>Gambar 3.1 Dashboard kasir</figcaption></figure>
+</section>
+
+<section class="fitur">
+  <h2>3.2 Transaksi</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Kasir</div>
+    <div class="k">Alamat</div><div><code>/transaksi/baru</code></div>
+  </div>
+  <p><b>Tujuan:</b> mencatat pesanan pembeli yang datang langsung ke kasir dan menerima pembayaran tunai.</p>
+  <p><b>Cara pakai:</b></p>
+  <ol>
+    <li>Klik kartu menu untuk memasukkan ke keranjang. Bisa juga mengetik nama menu di kolom cari lalu tekan Enter. Kartu yang sudah dipilih diberi tanda dan jumlahnya.</li>
+    <li>Atur jumlah dengan tombol <b>&minus;</b> / <b>+</b>. Jika perlu, klik <b>Diskon</b> pada item untuk memberi potongan harga.</li>
+    <li>Pilih <b>Pembeli</b>: umum atau salah satu member (terlihat tipe dan poinnya).</li>
+    <li>Isi <b>voucher</b> jika ada, lalu isi <b>uang tunai</b>. Tombol cepat seperti <i>Uang Pas</i>, Rp50.000, atau Rp100.000 membantu mengisi nominal.</li>
+    <li>Kotak status menunjukkan uang <b>kurang</b> (merah) atau <b>cukup</b> beserta kembalian (hijau). Tekan <b>Bayar</b> untuk menyimpan.</li>
+  </ol>
+  <p><b>Aturan dan validasi:</b></p>
+  <ul>
+    <li>Keranjang minimal berisi 1 item, dan jumlah item tidak boleh melebihi stok.</li>
+    <li>Uang tunai tidak boleh kurang dari total. Diskon dan voucher tidak boleh membuat total negatif.</li>
+    <li>Perhitungan diulang di server, jadi angka tidak bisa diubah lewat browser.</li>
+    <li>Setelah disimpan: stok berkurang, poin member bertambah, dan nama kasir yang login tercatat di transaksi.</li>
+  </ul>
+  <figure class="t120"><img src="screenshots/fitur/11-transaksi-pos.png" alt=""><figcaption>Gambar 3.2 Halaman Transaksi dengan keranjang terisi</figcaption></figure>
+</section>
+
+<section class="fitur">
+  <h2>3.3 Struk</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Kasir dan owner</div>
+    <div class="k">Alamat</div><div><code>/transaksi/{id}/struk</code></div>
+  </div>
+  <p><b>Tujuan:</b> bukti pembayaran untuk pembeli. Halaman struk terbuka otomatis setelah transaksi berhasil.</p>
+  <ul>
+    <li>Isi struk: nama dan alamat toko, nomor bon, tanggal, kasir, daftar item, subtotal, PPN, voucher, total, uang tunai, kembalian, dan poin yang didapat member.</li>
+    <li><b>Print Struk</b> mencetak ukuran kertas struk, sedangkan <b>Download Gambar</b> menyimpan struk sebagai file PNG.</li>
+    <li>Tombol <b>Transaksi Baru</b> kembali ke halaman Transaksi untuk pembeli berikutnya.</li>
+  </ul>
+  <figure class="mini"><img src="screenshots/fitur/12-struk.png" alt=""><figcaption>Gambar 3.3 Struk transaksi</figcaption></figure>
+
+  <h2>3.4 Pesanan Online</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Kasir</div>
+    <div class="k">Alamat</div><div><code>/pesanan-online</code></div>
+  </div>
+  <div class="samping">
+    <div>
+  <p><b>Tujuan:</b> daftar pesanan pelanggan yang sudah dibayar dan sedang disiapkan. Jumlahnya tampil sebagai angka di menu samping.</p>
+  <p><b>Cara pakai:</b> siapkan pesanan sesuai daftar item, lalu saat pelanggan datang mengambil, tekan <b>Selesai</b>. Status pesanan di HP pelanggan ikut berubah menjadi Selesai.</p>
+    </div>
+    <figure><img src="screenshots/fitur/13-pesanan-online.png" alt=""><figcaption>Gambar 3.4 Daftar pesanan online yang diproses</figcaption></figure>
+  </div>
+</section>
+
+<section class="fitur">
+  <h2>3.5 Riwayat dan Detail Transaksi</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Kasir dan owner</div>
+    <div class="k">Alamat</div><div><code>/transaksi</code> dan <code>/transaksi/{id}</code></div>
+  </div>
+  <p><b>Tujuan:</b> melihat kembali semua transaksi, baik dari kasir maupun pesanan online.</p>
+  <ul>
+    <li>Filter: cari nomor bon, sumber pesanan (kasir/online), dan rentang tanggal.</li>
+    <li>Halaman detail menampilkan item, rincian harga, metode bayar, kasir, member, dan status. Dari sini struk bisa dicetak ulang.</li>
+  </ul>
+  <div class="dua">
+    <figure><img src="screenshots/fitur/14-riwayat-transaksi.png" alt=""><figcaption>Gambar 3.5 Riwayat transaksi</figcaption></figure>
+    <figure><img src="screenshots/fitur/15-detail-transaksi.png" alt=""><figcaption>Gambar 3.6 Detail transaksi</figcaption></figure>
+  </div>
+
+  <h2>3.6 Kelola Menu</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Kasir</div>
+    <div class="k">Alamat</div><div><code>/menu</code></div>
+  </div>
+  <p><b>Tujuan:</b> menambah, mengubah, menonaktifkan, dan menghapus menu yang dijual.</p>
+  <ul>
+    <li>Menu baru diisi nama, harga, dan <b>stok awal</b>. Stok awal langsung tercatat di riwayat stok.</li>
+    <li>Menu yang dinonaktifkan tidak tampil di halaman Transaksi maupun halaman Pesan pelanggan.</li>
+    <li>Menu yang sudah pernah terjual <b>tidak bisa dihapus</b> agar riwayat transaksi tetap utuh. Sistem menyarankan untuk menonaktifkannya saja.</li>
+    <li>Stok tidak diubah dari form menu, melainkan dari halaman Stok, supaya setiap perubahan tercatat.</li>
+  </ul>
+  <div class="dua">
+    <figure><img src="screenshots/fitur/16-menu.png" alt=""><figcaption>Gambar 3.7 Daftar menu</figcaption></figure>
+    <figure><img src="screenshots/fitur/17-menu-tambah.png" alt=""><figcaption>Gambar 3.8 Form tambah menu</figcaption></figure>
+  </div>
+</section>
+
+<section class="fitur">
+  <h2>3.7 Kelola Stok</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Kasir</div>
+    <div class="k">Alamat</div><div><code>/stok</code>, <code>/stok/{menu}/ubah</code>, <code>/stok/riwayat</code></div>
+  </div>
+  <p><b>Tujuan:</b> menjaga jumlah stok sesuai kondisi nyata dan mencatat setiap perubahannya.</p>
+  <p><b>Tiga jenis perubahan stok:</b></p>
+  <table>
+    <tr><th style="width:24%">Jenis</th><th>Kegunaan</th></tr>
+    <tr><td>Masuk</td><td>Menambah stok, misalnya saat bahan baru datang.</td></tr>
+    <tr><td>Keluar</td><td>Mengurangi stok di luar penjualan, misalnya rusak atau tumpah. Tidak boleh melebihi stok yang ada.</td></tr>
+    <tr><td>Penyesuaian</td><td>Mengganti stok menjadi angka tertentu sesuai hasil hitung fisik.</td></tr>
+  </table>
+  <p>Halaman <b>Riwayat Stok</b> mencatat semua perubahan: stok awal, masuk, keluar, penyesuaian, dan pengurangan otomatis karena penjualan, lengkap dengan waktu, petugas, dan keterangan.</p>
+  <figure class="kecil"><img src="screenshots/fitur/18-stok.png" alt=""><figcaption>Gambar 3.9 Daftar stok dengan penanda stok menipis</figcaption></figure>
+  <div class="dua">
+    <figure><img src="screenshots/fitur/19-stok-ubah.png" alt=""><figcaption>Gambar 3.10 Form ubah stok</figcaption></figure>
+    <figure><img src="screenshots/fitur/19b-stok-riwayat.png" alt=""><figcaption>Gambar 3.11 Riwayat perubahan stok</figcaption></figure>
+  </div>
+</section>
+
+<section class="fitur">
+  <h2>3.8 Member Gold dan Silver</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Kasir (kelola), owner (lihat saja)</div>
+    <div class="k">Alamat</div><div><code>/member</code></div>
+  </div>
+  <p><b>Tujuan:</b> melihat daftar member yang dikelompokkan berdasarkan tipenya.</p>
+  <ul>
+    <li>Hanya ada <b>dua filter</b> berupa tab: <b>Gold</b> dan <b>Silver</b>, masing-masing dengan jumlah membernya. Ada juga kolom cari nama.</li>
+    <li>Tipe dihitung otomatis dari poin (100 poin ke atas = Gold), jadi member berpindah tab sendiri ketika poinnya naik.</li>
+    <li>Untuk member Silver ditampilkan sisa poin menuju Gold, misalnya "61 poin lagi ke Gold".</li>
+    <li>Member yang terhubung dengan akun pelanggan diberi keterangan "Akun online" dan tidak bisa dihapus.</li>
+    <li>Kasir bisa menambah member untuk pembeli yang tidak punya akun online.</li>
+  </ul>
+  <div class="dua">
+    <figure><img src="screenshots/fitur/30-member-gold.png" alt=""><figcaption>Gambar 3.12 Tab member Gold</figcaption></figure>
+    <figure><img src="screenshots/fitur/31-member-silver.png" alt=""><figcaption>Gambar 3.13 Tab member Silver</figcaption></figure>
+  </div>
+  <figure class="kecil"><img src="screenshots/fitur/32-member-tambah.png" alt=""><figcaption>Gambar 3.14 Form tambah member</figcaption></figure>
+</section>
+
+<!-- ======================= 4. FITUR PELANGGAN ======================= -->
+<section class="bab">
+  <h1>4. Fitur Pelanggan</h1>
+  <p>Pelanggan memesan dari HP-nya sendiri, membayar secara online, lalu tinggal mengambil pesanan di kasir tanpa antre memesan.</p>
+
+  <h2>4.1 Pesan Menu dan Keranjang</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Pelanggan</div>
+    <div class="k">Alamat</div><div><code>/pesan</code></div>
+  </div>
+  <p><b>Cara pakai:</b> tekan <b>Tambah</b> pada menu yang diinginkan. Isi keranjang tampil di sisi kanan (atau di bawah pada HP). Jumlah bisa diubah atau item dihapus dari keranjang.</p>
+  <p><b>Aturan:</b> hanya menu aktif dengan stok tersedia yang bisa dipesan, dan jumlah per item maksimal 100. Keranjang tersimpan di akun, jadi tidak hilang walau halaman ditutup.</p>
+
+  <h2>4.2 Konfirmasi Pesanan</h2>
+  <p>Di bawah keranjang tampil ringkasan subtotal, PPN 11%, dan total. Pelanggan memilih metode bayar <b>Virtual Account</b> atau <b>QRIS</b>, lalu menekan <b>Pesan</b>. Jendela konfirmasi muncul untuk memastikan pesanan dan metode bayar sudah benar. Saat pesanan dibuat, sistem memeriksa ulang stok. Item yang stoknya tidak cukup ditandai merah dan harus diperbaiki dulu.</p>
+  <div class="dua">
+    <figure><img src="screenshots/fitur/20-pesan-menu.png" alt=""><figcaption>Gambar 4.1 Halaman pesan menu dengan keranjang</figcaption></figure>
+    <figure><img src="screenshots/fitur/21-konfirmasi-pesanan.png" alt=""><figcaption>Gambar 4.2 Jendela konfirmasi pesanan</figcaption></figure>
+  </div>
+</section>
+
+<section class="fitur">
+  <h2>4.3 Pembayaran QRIS dan Virtual Account</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Pelanggan</div>
+    <div class="k">Alamat</div><div><code>/pesanan/{id}</code></div>
+  </div>
+  <p><b>Tujuan:</b> menampilkan kode pembayaran sesuai metode yang dipilih.</p>
+  <ul>
+    <li><b>QRIS:</b> menampilkan kode QR yang bisa dipindai.</li>
+    <li><b>Virtual Account:</b> menampilkan nama bank dan nomor VA, dengan tombol <b>Salin Nomor VA</b>.</li>
+    <li>Tombol <b>Saya Sudah Bayar</b> mensimulasikan pembayaran berhasil. Setelah itu stok berkurang, poin member bertambah, dan status berubah menjadi <b>Diproses</b>.</li>
+    <li>Selama belum dibayar, pelanggan bisa menekan <b>Batalkan Pesanan</b>.</li>
+  </ul>
+  <div class="catatan"><b>Mode simulasi:</b> aplikasi belum terhubung ke bank atau penyedia QRIS sungguhan. Hal ini dijelaskan juga di halaman pembayaran agar pelanggan tidak bingung.</div>
+  <div class="dua">
+    <figure><img src="screenshots/fitur/22-bayar-qris.png" alt=""><figcaption>Gambar 4.3 Pembayaran QRIS</figcaption></figure>
+    <figure><img src="screenshots/fitur/23-bayar-va.png" alt=""><figcaption>Gambar 4.4 Pembayaran Virtual Account</figcaption></figure>
+  </div>
+
+</section>
+
+<section class="fitur">
+  <h2>4.4 Status Pesanan dan Struk Online</h2>
+  <p>Setelah dibayar, halaman pesanan menampilkan status <b>Diproses</b> dan memeriksa status ke server setiap 5 detik. Ketika kasir menekan Selesai, halaman berubah sendiri menjadi <b>Selesai</b> tanpa perlu dimuat ulang. Struk online bisa diunduh sebagai gambar.</p>
+  <div class="dua">
+    <figure><img src="screenshots/fitur/24-status-pesanan.png" alt=""><figcaption>Gambar 4.5 Pesanan sedang diproses</figcaption></figure>
+    <figure><img src="screenshots/fitur/24b-pesanan-selesai.png" alt=""><figcaption>Gambar 4.6 Pesanan selesai</figcaption></figure>
+  </div>
+</section>
+
+  <h2>4.5 Pesanan Saya</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Pelanggan</div>
+    <div class="k">Alamat</div><div><code>/pesanan</code></div>
+  </div>
+  <p>Daftar semua pesanan milik pelanggan beserta status, total, dan metode bayar. Pesanan yang belum dibayar bisa dibuka lagi untuk melanjutkan pembayaran.</p>
+  <figure class="kecil"><img src="screenshots/fitur/25-pesanan-saya.png" alt=""><figcaption>Gambar 4.7 Halaman Pesanan Saya</figcaption></figure>
+
+</section>
+
+<section class="fitur">
+  <h2>4.6 Profil Saya (Kartu Member)</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Pelanggan</div>
+    <div class="k">Alamat</div><div><code>/profil</code> (juga lewat nama di pojok kanan atas)</div>
+  </div>
+  <p><b>Tujuan:</b> menunjukkan identitas pelanggan dan tipe membernya.</p>
+  <ul>
+    <li><b>Kartu member</b> berwarna sesuai tipe (Gold atau Silver), berisi nama, total poin, dan nomor member.</li>
+    <li>Untuk member Silver, ada bar progres dan sisa poin yang dibutuhkan untuk naik ke Gold.</li>
+    <li>Data akun (nama, email, tanggal bergabung) serta jumlah pesanan dan total belanja.</li>
+  </ul>
+  <div class="dua">
+    <figure><img src="screenshots/fitur/26-profil-silver.png" alt=""><figcaption>Gambar 4.8 Profil member Silver</figcaption></figure>
+    <figure><img src="screenshots/fitur/27-profil-gold.png" alt=""><figcaption>Gambar 4.9 Profil member Gold</figcaption></figure>
+  </div>
+</section>
+
+  <h2>4.7 Tampilan di HP</h2>
+  <p>Semua halaman pelanggan dirancang untuk layar HP. Menu samping berubah menjadi tombol menu, dan keranjang tampil sebagai bar di bagian bawah layar.</p>
+  <figure class="hp"><img src="screenshots/fitur/28-pesan-hp.png" alt=""><figcaption>Gambar 4.10 Halaman pesan menu di layar HP</figcaption></figure>
+</section>
+
+<!-- ======================= 5. FITUR OWNER ======================= -->
+<section class="bab">
+  <h1>5. Fitur Owner</h1>
+  <p>Owner tidak melayani pembeli. Tugasnya memantau penjualan, melihat data member, dan mengelola akun kasir.</p>
+
+  <h2>5.1 Dashboard Owner</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Owner</div>
+    <div class="k">Alamat</div><div><code>/</code></div>
+  </div>
+  <p>Tiga kartu angka: <b>Transaksi Hari Ini</b>, <b>Pendapatan Hari Ini</b>, dan <b>Pendapatan Bulan Ini</b>, ditambah daftar transaksi terbaru. Owner juga bisa membuka <b>Riwayat Transaksi</b> (lihat 3.5) untuk memeriksa setiap transaksi.</p>
+  <figure class="sedang"><img src="screenshots/fitur/40-dashboard-owner.png" alt=""><figcaption>Gambar 5.1 Dashboard owner</figcaption></figure>
+</section>
+
+<section class="fitur">
+  <h2>5.2 Laporan Penjualan</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Owner</div>
+    <div class="k">Alamat</div><div><code>/laporan/harian</code>, <code>/laporan/bulanan</code>, <code>/laporan/tahunan</code></div>
+  </div>
+  <p><b>Tujuan:</b> melihat hasil penjualan per hari, per bulan, atau per tahun.</p>
+  <ul>
+    <li><b>Pilih periode:</b> tab Harian/Bulanan/Tahunan, tombol &lsaquo; &rsaquo; untuk periode sebelum dan sesudahnya, serta tombol <i>Hari Ini</i>, <i>Bulan Ini</i>, atau <i>Tahun Ini</i>.</li>
+    <li><b>Total pendapatan</b> ditampilkan besar, dengan rincian subtotal, PPN, dan voucher, serta jumlah transaksi dan rata-rata per transaksi.</li>
+    <li><b>Grafik batang</b> pendapatan per jam (harian), per tanggal (bulanan), atau per bulan (tahunan). Arahkan kursor ke batang untuk melihat angkanya.</li>
+    <li><b>Menu Terlaris</b> beserta jumlah terjual.</li>
+    <li><b>Daftar transaksi</b> periode tersebut. Hanya 10 baris pertama yang tampil, sisanya dibuka dengan tombol <i>Tampilkan semua</i>.</li>
+  </ul>
+  <p>Laporan hanya menghitung transaksi yang sudah dibayar. Pesanan online yang belum dibayar atau dibatalkan tidak ikut dihitung.</p>
+  <figure class="t120"><img src="screenshots/fitur/41-laporan-harian.png" alt=""><figcaption>Gambar 5.2 Laporan harian</figcaption></figure>
+</section>
+
+<section class="fitur">
+  <div class="dua">
+    <figure><img src="screenshots/fitur/42-laporan-bulanan.png" alt=""><figcaption>Gambar 5.3 Laporan bulanan</figcaption></figure>
+    <figure><img src="screenshots/fitur/43-laporan-tahunan.png" alt=""><figcaption>Gambar 5.4 Laporan tahunan dengan rekap per bulan</figcaption></figure>
+  </div>
+
+  <h2>5.3 Export PDF dan Excel</h2>
+  <p>Di setiap laporan ada tombol <b>PDF</b> dan <b>Excel</b>. File yang diunduh berisi periode yang sedang dibuka, dengan nama file seperti <code>laporan-harian-20261224-093000.pdf</code>. File Excel berformat <code>.xls</code> dan bisa dibuka di Microsoft Excel atau Google Sheets.</p>
+</section>
+
+<section class="fitur">
+  <h2>5.4 Daftar Member (Lihat Saja)</h2>
+  <p>Owner membuka halaman Member yang sama dengan kasir (lihat 3.8), tetapi tanpa tombol tambah, ubah, atau hapus. Owner cukup memantau siapa saja member Gold dan Silver.</p>
+  <figure class="kecil"><img src="screenshots/fitur/44-member-owner.png" alt=""><figcaption>Gambar 5.5 Halaman member dari sisi owner</figcaption></figure>
+
+  <h2>5.5 Akun Kasir</h2>
+  <div class="info">
+    <div class="k">Pengguna</div><div>Owner</div>
+    <div class="k">Alamat</div><div><code>/akun-kasir</code></div>
+  </div>
+  <p><b>Tujuan:</b> owner membuat dan mengelola akun login untuk kasir (anak buahnya).</p>
+  <ul>
+    <li>Tambah kasir: isi nama, email, dan password (minimal 6 karakter, diulang dua kali). Peran otomatis <b>kasir</b>.</li>
+    <li>Ubah kasir: password boleh dikosongkan jika tidak ingin diganti.</li>
+    <li>Kasir yang sudah pernah mencatat transaksi <b>tidak bisa dihapus</b>, agar riwayat transaksi tetap menunjukkan siapa kasirnya.</li>
+    <li>Halaman ini hanya mengelola akun kasir. Akun owner dan pelanggan tidak bisa diubah dari sini.</li>
+  </ul>
+  <div class="dua">
+    <figure><img src="screenshots/fitur/45-akun-kasir.png" alt=""><figcaption>Gambar 5.6 Daftar akun kasir</figcaption></figure>
+    <figure><img src="screenshots/fitur/46-akun-kasir-tambah.png" alt=""><figcaption>Gambar 5.7 Form tambah akun kasir</figcaption></figure>
+  </div>
+</section>
+
+<!-- ======================= 6. PENUTUP ======================= -->
+<section class="bab">
+  <h1>6. Penutup</h1>
+
+  <h2>6.1 Ringkasan Fitur</h2>
+  <table>
+    <tr><th style="width:5%">No</th><th style="width:28%">Fitur</th><th style="width:17%">Pengguna</th><th>Fungsi Utama</th></tr>
+    <tr><td>1</td><td>Login terpisah &amp; Daftar</td><td>Semua</td><td>Halaman login pelanggan dan pengelola dibedakan. Hanya pelanggan yang bisa mendaftar sendiri.</td></tr>
+    <tr><td>2</td><td>Dashboard</td><td>Owner, kasir</td><td>Ringkasan transaksi dan pendapatan, plus pesanan online dan stok menipis untuk kasir.</td></tr>
+    <tr><td>3</td><td>Transaksi</td><td>Kasir</td><td>Mencatat pesanan di kasir, menghitung PPN, voucher, diskon, kembalian, dan poin.</td></tr>
+    <tr><td>4</td><td>Struk</td><td>Kasir, owner</td><td>Cetak struk atau unduh sebagai gambar.</td></tr>
+    <tr><td>5</td><td>Pesanan Online</td><td>Kasir</td><td>Menyelesaikan pesanan pelanggan yang sudah dibayar.</td></tr>
+    <tr><td>6</td><td>Riwayat Transaksi</td><td>Owner, kasir</td><td>Mencari dan melihat detail semua transaksi.</td></tr>
+    <tr><td>7</td><td>Menu</td><td>Kasir</td><td>Tambah, ubah, aktif/nonaktif, dan hapus menu.</td></tr>
+    <tr><td>8</td><td>Stok</td><td>Kasir</td><td>Stok masuk, keluar, penyesuaian, dan riwayat perubahan stok.</td></tr>
+    <tr><td>9</td><td>Member Gold/Silver</td><td>Kasir, owner</td><td>Daftar member dengan dua filter tipe. Tipe dihitung otomatis dari poin.</td></tr>
+    <tr><td>10</td><td>Pesan Menu &amp; Pembayaran</td><td>Pelanggan</td><td>Keranjang, konfirmasi, bayar QRIS/VA (simulasi), status otomatis.</td></tr>
+    <tr><td>11</td><td>Pesanan Saya</td><td>Pelanggan</td><td>Daftar dan status semua pesanan milik pelanggan.</td></tr>
+    <tr><td>12</td><td>Profil Saya</td><td>Pelanggan</td><td>Kartu member, poin, dan progres menuju Gold.</td></tr>
+    <tr><td>13</td><td>Laporan Penjualan</td><td>Owner</td><td>Laporan harian, bulanan, tahunan dengan grafik, menu terlaris, dan export PDF/Excel.</td></tr>
+    <tr><td>14</td><td>Akun Kasir</td><td>Owner</td><td>Membuat dan mengelola akun login kasir.</td></tr>
+    <tr><td>15</td><td>Pembatasan Akses</td><td>Semua</td><td>Setiap halaman hanya bisa dibuka oleh peran yang berhak.</td></tr>
+  </table>
+
+  <h2>6.2 Catatan</h2>
+  <ul>
+    <li>Pembayaran QRIS dan Virtual Account masih berupa <b>simulasi</b> dan belum terhubung ke bank atau penyedia pembayaran.</li>
+    <li>Data presentasi memakai tanggal relatif terhadap hari perintah dijalankan. Jalankan ulang perintah seeder pada hari presentasi agar laporan "hari ini" berisi data.</li>
+    <li>Fitur-fitur di atas diuji dengan 63 pengujian otomatis (<code>php artisan test</code>) yang semuanya lulus.</li>
+    <li>Cara menjalankan aplikasi dari awal (unzip, XAMPP, perintah artisan) dijelaskan di file <code>README.md</code>.</li>
+  </ul>
+</section>
+
+</body>
+</html>

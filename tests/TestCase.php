@@ -2,7 +2,6 @@
 
 namespace Tests;
 
-use App\Models\Kasir;
 use App\Models\Menu;
 use App\Models\User;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -33,7 +32,6 @@ abstract class TestCase extends BaseTestCase
     protected function dataTransaksi(array $timpa = []): array
     {
         return array_replace([
-            'id_kasir' => Kasir::first()->id_kasir,
             'id_member' => null,
             'voucher' => 0,
             'uang_tunai' => 100000,

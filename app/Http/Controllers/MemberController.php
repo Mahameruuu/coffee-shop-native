@@ -9,18 +9,27 @@ use Illuminate\View\View;
 
 class MemberController extends Controller
 {
+    /** Daftar member per tipe (Gold / Silver). Dibuka kasir dan owner (owner hanya melihat). */
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('search'));
+        $tipe = array_key_exists($request->query('tipe'), Member::TIPE) ? $request->query('tipe') : Member::TIPE_GOLD;
 
-        $members = Member::query()
-            ->when($search !== '', fn ($q) => $q->where('nama_member', 'like', "%{$search}%"))
-            ->withCount('transaksi')
+        $cari = fn ($q) => $q->when($search !== '', fn ($q) => $q->where('nama_member', 'like', "%{$search}%"));
+
+        $members = Member::filterTipe($tipe)
+            ->tap($cari)
+            ->with('user')
+            ->withCount(['transaksi' => fn ($q) => $q->terbayar()])
+            ->orderByDesc('total_poin')
             ->orderBy('nama_member')
             ->paginate(15)
             ->withQueryString();
 
-        return view('member.index', compact('members', 'search'));
+        // Jumlah member per tipe untuk label tab filter.
+        $jumlah = collect(Member::TIPE)->map(fn ($label, $kode) => Member::filterTipe($kode)->tap($cari)->count());
+
+        return view('member.index', compact('members', 'search', 'tipe', 'jumlah'));
     }
 
     public function create(): View
@@ -30,9 +39,10 @@ class MemberController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        Member::create($this->validated($request));
+        $member = Member::create($this->validated($request));
 
-        return redirect()->route('member.index')->with('success', 'Data member berhasil ditambahkan.');
+        return redirect()->route('member.index', ['tipe' => $member->tipe()])
+            ->with('success', "Member {$member->nama_member} berhasil ditambahkan sebagai member {$member->labelTipe()}.");
     }
 
     public function edit(Member $member): View
@@ -44,11 +54,15 @@ class MemberController extends Controller
     {
         $member->update($this->validated($request));
 
-        return redirect()->route('member.index')->with('success', 'Data member berhasil diperbarui.');
+        return redirect()->route('member.index', ['tipe' => $member->tipe()])->with('success', 'Data member berhasil diperbarui.');
     }
 
     public function destroy(Member $member): RedirectResponse
     {
+        if ($member->id_user) {
+            return back()->with('error', 'Member ini milik akun pelanggan (daftar online), jadi tidak dapat dihapus.');
+        }
+
         // Member yang sudah bertransaksi tidak dihapus agar riwayat & laporan tetap utuh.
         if ($member->transaksi()->exists()) {
             return back()->with('error', 'Member tidak dapat dihapus karena sudah memiliki riwayat transaksi.');

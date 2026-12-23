@@ -25,7 +25,7 @@ class TransaksiTest extends TestCase
 
     public function test_alur_kasir_member_hingga_struk(): void
     {
-        $member = Member::where('nama_member', 'Member Umum')->first();
+        $member = Member::where('nama_member', 'Rizky Pratama')->first();
         $cappuccino = $this->menu('Cappuccino');
         $croissant = $this->menu('Croissant');
 
@@ -64,9 +64,18 @@ class TransaksiTest extends TestCase
 
         // Struk dan detail dapat dibuka.
         $this->get(route('transaksi.struk', $transaksi))->assertOk()
-            ->assertSee('TRX-20261024-0001')->assertSee('Rp 67.150')->assertSee('Rp 32.850')->assertSee('Member Umum');
+            ->assertSee('TRX-20261024-0001')->assertSee('Rp 67.150')->assertSee('Rp 32.850')->assertSee('Rizky Pratama')
+            ->assertSee($this->kasirUser()->name); // nama kasir = akun yang login
         $this->get(route('transaksi.show', $transaksi))->assertOk()->assertSee('Cappuccino');
         $this->get(route('transaksi.index'))->assertOk()->assertSee('TRX-20261024-0001');
+    }
+
+    public function test_pos_tidak_perlu_memilih_kasir(): void
+    {
+        $this->get(route('transaksi.create'))->assertOk()
+            ->assertSee($this->kasirUser()->name)
+            ->assertDontSee('Pilih Kasir')
+            ->assertDontSee('name="id_kasir"', false);
     }
 
     public function test_non_member_tidak_mendapat_poin(): void
@@ -111,8 +120,6 @@ class TransaksiTest extends TestCase
             'voucher negatif' => [['voucher' => -10000], 'voucher'],
             'uang tunai negatif' => [['uang_tunai' => -1], 'uang_tunai'],
             'pesanan kosong' => [['items' => []], 'items'],
-            'tanpa kasir' => [['id_kasir' => null], 'id_kasir'],
-            'kasir tidak ada' => [['id_kasir' => 999], 'id_kasir'],
             'member tidak ada' => [['id_member' => 999], 'id_member'],
             'menu tidak ada' => [['items' => [['id_menu' => 999, 'qty' => 1, 'diskon' => 0]]], 'items.0.id_menu'],
             'qty nol' => [['items' => [['id_menu' => 'CAPPUCCINO', 'qty' => 0, 'diskon' => 0]]], 'items.0.qty'],

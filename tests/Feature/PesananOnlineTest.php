@@ -41,6 +41,11 @@ class PesananOnlineTest extends TestCase
         $this->assertTrue($budi->isPelanggan());
         $this->assertAuthenticatedAs($budi);
 
+        // Otomatis menjadi member Silver dengan 0 poin.
+        $this->assertSame('Budi', $budi->member->nama_member);
+        $this->assertSame(0, $budi->member->total_poin);
+        $this->assertSame('silver', $budi->member->tipe());
+
         // Dashboard pelanggan langsung diarahkan ke halaman pesan.
         $this->get(route('dashboard'))->assertRedirect(route('pesan.index'));
     }
@@ -48,10 +53,10 @@ class PesananOnlineTest extends TestCase
     public function test_hak_akses_pelanggan_dan_kasir_terpisah(): void
     {
         $this->actingAs($this->pelanggan());
-        foreach (['transaksi.create', 'transaksi.index', 'pesanan-online.index', 'menu.index', 'users.index'] as $route) {
+        foreach (['transaksi.create', 'transaksi.index', 'pesanan-online.index', 'menu.index', 'akun-kasir.index'] as $route) {
             $this->get(route($route))->assertForbidden();
         }
-        $this->get(route('pesan.index'))->assertOk()->assertSee('Pesan Menu')->assertDontSee('Transaksi POS');
+        $this->get(route('pesan.index'))->assertOk()->assertSee('Pesan Menu')->assertDontSee(route('transaksi.create'));
         $this->get(route('pesanan.index'))->assertOk();
 
         $this->actingAs($this->kasirUser());
@@ -126,7 +131,6 @@ class PesananOnlineTest extends TestCase
         $this->assertSame('TRX-20261106-0001', $pesanan->no_bon);
         $this->assertSame(Transaksi::SUMBER_ONLINE, $pesanan->sumber);
         $this->assertSame(Transaksi::STATUS_MENUNGGU, $pesanan->status);
-        $this->assertNull($pesanan->id_kasir);
         $this->assertSame($pelanggan->id, $pesanan->id_user);
         $this->assertEquals(77700, $pesanan->total_bayar);
         $this->assertCount(2, $pesanan->details);
@@ -156,6 +160,11 @@ class PesananOnlineTest extends TestCase
         $this->assertSame(38, $cappuccino->fresh()->stok);
         $this->assertSame(14, $croissant->fresh()->stok);
         $this->assertSame(2, StokMutasi::where('jenis', 'penjualan')->where('id_transaksi', $pesanan->id_transaksi)->count());
+
+        // Pelanggan otomatis member: 77.700 / 10.000 = 7 poin, ditambahkan saat pembayaran diterima.
+        $this->assertSame($pelanggan->member->id_member, $pesanan->id_member);
+        $this->assertSame(7, $pesanan->poin_transaksi);
+        $this->assertSame(7, $pelanggan->member->fresh()->total_poin);
 
         $this->get(route('pesanan.show', $pesanan))->assertOk()
             ->assertSee('Terima kasih, Pelanggan Demo!')
@@ -313,19 +322,40 @@ class PesananOnlineTest extends TestCase
         $this->assertStringNotContainsString("O'Neil", $html);
     }
 
-    public function test_owner_bisa_membuat_akun_pelanggan(): void
+    public function test_profil_pelanggan_menampilkan_nama_dan_tipe_member(): void
     {
-        $this->actingAs($this->owner());
-        $this->get(route('users.create'))->assertSee('Pelanggan');
+        $pelanggan = $this->pelanggan();
+        $this->actingAs($pelanggan);
 
-        $this->post(route('users.store'), [
-            'name' => 'Sari',
-            'email' => 'sari@contoh.com',
-            'role' => 'pelanggan',
-            'password' => 'rahasia1',
-            'password_confirmation' => 'rahasia1',
-        ])->assertRedirect(route('users.index'));
+        $this->get(route('profil'))->assertOk()
+            ->assertSee('Profil Saya')
+            ->assertSee($pelanggan->name)
+            ->assertSee($pelanggan->email)
+            ->assertSee('Member Silver')
+            ->assertSee('100 poin lagi');
 
-        $this->assertTrue(User::where('email', 'sari@contoh.com')->sole()->isPelanggan());
+        $pelanggan->member->update(['total_poin' => 150]);
+        $this->get(route('profil'))->assertOk()
+            ->assertSee('Member Gold')->assertSee('Kamu sudah Member Gold!')->assertSee('150');
+
+        // Pesanan yang belum dibayar / dibatalkan tidak menambah poin.
+        $this->post(route('keranjang.store'), ['id_menu' => $this->menu('Espresso')->id_menu]);
+        $this->post(route('pesanan.store'), ['metode_bayar' => 'qris']);
+        $pesanan = Transaksi::latest('id_transaksi')->first();
+        $this->post(route('pesanan.batal', $pesanan));
+        $this->assertSame(150, $pelanggan->member->fresh()->total_poin);
+
+        // Kasir & owner tidak punya halaman profil pelanggan.
+        $this->actingAs($this->kasirUser())->get(route('profil'))->assertForbidden();
+    }
+
+    public function test_member_milik_akun_pelanggan_tidak_bisa_dihapus_kasir(): void
+    {
+        $member = $this->pelanggan()->member;
+        $this->actingAs($this->kasirUser());
+
+        $this->get(route('member.index', ['tipe' => 'silver']))->assertSee('Akun online');
+        $this->delete(route('member.destroy', $member))->assertSessionHas('error');
+        $this->assertModelExists($member);
     }
 }
